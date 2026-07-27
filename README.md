@@ -1,4 +1,4 @@
-# Wavecase — Local Music Player
+# MA Music — Local Music Player
 
 A browser-based music player with playlists, queue, uploads, downloads,
 liked songs, and a local profile — all running from three static files,
