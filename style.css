@@ -46,9 +46,6 @@ html, body {
 button, input { font-family: inherit; }
 
 .muted { color: var(--text-muted); }
-.mobile-only { display: none; }
-.sidebar-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 190; display: none; }
-.sidebar-backdrop:not(.hidden) { display: block; }
 
 /* ---------- Onboarding overlay ---------- */
 .overlay {
@@ -315,51 +312,12 @@ input[type="range"]::-webkit-slider-thumb {
 @keyframes toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (max-width: 860px) {
-  body { overflow-x: hidden; }
   .app-shell { grid-template-columns: 1fr; }
-
-  .mobile-only { display: inline-flex; align-items: center; justify-content: center; }
-
-  /* Sidebar becomes an off-canvas drawer instead of disappearing */
-  .sidebar {
-    position: fixed; top: 0; left: 0; bottom: 0;
-    width: min(82vw, 300px);
-    transform: translateX(-100%);
-    transition: transform .25s ease;
-    z-index: 195;
-    box-shadow: 4px 0 24px var(--shadow);
-  }
-  .sidebar.open { transform: translateX(0); }
-
-  .queue-panel {
-    position: fixed; right: 0; top: 0; bottom: 84px; z-index: 120;
-    width: min(86vw, 320px);
-  }
-
-  /* Player bar: now-info + quick actions on one row, full transport below */
-  .player-bar {
-    grid-template-columns: 1fr auto;
-    grid-template-rows: auto auto;
-    height: auto; padding: 10px 14px; gap: 8px 12px;
-  }
-  .now-info { grid-column: 1; grid-row: 1; min-width: 0; }
-  .player-extra { grid-column: 2; grid-row: 1; justify-content: flex-end; gap: 4px; }
-  .player-center { grid-column: 1 / -1; grid-row: 2; }
-
-  /* Keep queue + the mobile "more" menu; the rest lives inside that menu */
-  .wave-canvas, .volume-wrap, #download-btn, #ringtone-btn { display: none; }
-
-  /* Trim track rows to fit narrow screens */
-  .track-row { grid-template-columns: 40px 1fr auto auto; gap: 10px; padding: 10px 8px; }
-  .track-row .idx, .track-row .src-tag { display: none; }
-
-  /* Bigger touch targets */
-  .icon-btn { padding: 12px; font-size: 1.05rem; }
-  .playpause-btn { width: 42px; height: 42px; }
-  input[type="range"]::-webkit-slider-thumb { width: 18px; height: 18px; }
-  .avatar-choice { width: 48px; height: 48px; }
+  .sidebar { display: none; }
+  .queue-panel { position: fixed; right: 0; top: 0; bottom: 84px; z-index: 100; }
+  .player-bar { grid-template-columns: 1fr; height: auto; padding: 10px 14px; gap: 8px; }
+  .player-extra { display: none; }
 }
-
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {

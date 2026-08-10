@@ -253,24 +253,9 @@ $$('.nav-item').forEach(btn => btn.addEventListener('click', () => {
   state.view = { type: btn.dataset.view };
   $('#search-input').value = ''; state.searchTerm = '';
   render();
-  closeSidebarDrawer();
 }));
 
 $('#new-playlist-btn').addEventListener('click', () => promptNewPlaylist());
-
-/* ------------------------------ mobile drawer & menu ------------------------ */
-const sidebarEl = $('.sidebar');
-const sidebarBackdrop = $('#sidebar-backdrop');
-function openSidebarDrawer() { sidebarEl.classList.add('open'); sidebarBackdrop.classList.remove('hidden'); }
-function closeSidebarDrawer() { sidebarEl.classList.remove('open'); sidebarBackdrop.classList.add('hidden'); }
-$('#mobile-menu-btn').addEventListener('click', openSidebarDrawer);
-sidebarBackdrop.addEventListener('click', closeSidebarDrawer);
-
-$('#mobile-more-btn').addEventListener('click', () => {
-  if (!currentTrack) { toast('Play a track first'); return; }
-  const ctx = state.view.type === 'playlist' ? state.view.id : null;
-  openTrackActions(currentTrack.id, ctx);
-});
 
 function promptNewPlaylist(afterCreate) {
   openModal(`
@@ -306,7 +291,6 @@ function renderPlaylistSidebar() {
     li.classList.add('active');
     state.view = { type: 'playlist', id: li.dataset.id };
     render();
-    closeSidebarDrawer();
   }));
 }
 
@@ -430,7 +414,6 @@ function openTrackActions(trackId, playlistContextId) {
     <div class="playlists-header" style="margin-top:10px;"><span>Track</span></div>
     <div class="nav-item" data-action="download"><i class="fa fa-download"></i> Download</div>
     <div class="nav-item" data-action="ringtone"><i class="fa fa-cut"></i> Trim &amp; export as ringtone</div>
-    <div class="nav-item" data-action="delete-track" style="color:var(--danger);"><i class="fa fa-trash-alt"></i> Delete from library</div>
     <div class="modal-actions" style="margin-top:14px;"><button class="cancel-btn" data-close>Close</button></div>
   `);
   $('[data-close]').addEventListener('click', closeModal);
@@ -438,7 +421,6 @@ function openTrackActions(trackId, playlistContextId) {
   $('[data-action="add-queue"]').addEventListener('click', () => { addToQueue(trackId); closeModal(); });
   $('[data-action="download"]').addEventListener('click', () => { closeModal(); downloadTrack(t); });
   $('[data-action="ringtone"]').addEventListener('click', () => { closeModal(); openRingtoneModal(t); });
-  $('[data-action="delete-track"]').addEventListener('click', () => { closeModal(); confirmDeleteTrack(trackId); });
   $('[data-action="new-playlist"]').addEventListener('click', () => {
     promptNewPlaylist((newId) => { togglePlaylistMembership(newId, trackId); openTrackActions(trackId, playlistContextId); });
   });
@@ -462,60 +444,6 @@ function togglePlaylistMembership(playlistId, trackId) {
   else pl.trackIds.push(trackId);
   LS.set('wc_playlists', state.playlists);
   render();
-}
-
-function confirmDeleteTrack(trackId) {
-  const t = findTrack(trackId);
-  if (!t) return;
-  if (!confirm(`Delete "${t.name}" from your library? This removes it from all playlists and, if it's an uploaded file, from this browser's storage. This can't be undone.`)) return;
-  deleteTrack(trackId);
-}
-
-async function deleteTrack(trackId) {
-  const t = findTrack(trackId);
-  if (!t) return;
-
-  // If it's playing right now, stop and clear the player first.
-  if (currentTrack && currentTrack.id === trackId) {
-    pauseAudio();
-    audioEl.removeAttribute('src'); audioEl.load();
-    currentTrack = null;
-    miniArt.style.backgroundImage = 'none';
-    miniName.textContent = 'No track loaded';
-    miniArtist.textContent = '—';
-    seekSlider.value = 0; currTimeEl.textContent = '0:00'; totalTimeEl.textContent = '0:00';
-    updateLikeButton();
-  }
-
-  // Remove from the queue, adjusting the current index if needed.
-  const posInQueue = state.queue.indexOf(trackId);
-  if (posInQueue !== -1) {
-    state.queue.splice(posInQueue, 1);
-    if (posInQueue < state.queueIndex) state.queueIndex -= 1;
-    else if (posInQueue === state.queueIndex) state.queueIndex = -1;
-  }
-
-  state.playlists.forEach(pl => { pl.trackIds = pl.trackIds.filter(id => id !== trackId); });
-  LS.set('wc_playlists', state.playlists);
-
-  state.favorites.delete(trackId);
-  LS.set('wc_favorites', Array.from(state.favorites));
-
-  state.recent = state.recent.filter(id => id !== trackId);
-  LS.set('wc_recent', state.recent);
-
-  state.library = state.library.filter(x => x.id !== trackId);
-
-  if (t.type === 'upload') {
-    persistLibraryUploads();
-    const url = objectUrlCache.get(trackId);
-    if (url) { URL.revokeObjectURL(url); objectUrlCache.delete(trackId); }
-    try { await IDB.delete(trackId); } catch { /* best effort */ }
-  }
-
-  render();
-  renderQueue();
-  toast(`Deleted "${t.name}"`);
 }
 
 /* ------------------------------ queue & playback ---------------------------- */
